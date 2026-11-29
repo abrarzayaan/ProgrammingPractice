@@ -1,0 +1,37 @@
+৫টি utility function — এটি কী?
+Utility Function কী? (What & Why?)
+বড় কোনো সফটওয়্যার বা ওয়েবসাইট বানানোর সময় এমন কিছু ছোট ছোট কাজ থাকে, যা প্রজেক্টের ১০-১৫ জায়গায় বারবার লাগে। যেমন—তারিখ সুন্দর করে ফরম্যাট করা, 
+ডিসকাউন্ট হিসাব করা, বা ফোন নম্বর সঠিক কি না তা যাচাই করা।
+
+প্রজেক্টের মূল লজিকের ভেতর এই ছোট হিসাবগুলো বারবার না লিখে, আলাদা একটি ফাইলে (যেমন utils.py বা helpers.py) ছোট ছোট ফাংশন বানিয়ে রাখা হয়। 
+এই সহায়ক ফাংশনগুলোকেই Utility Function (বা Helper Function) বলে।
+
+"৫টি utility function" বলতে কী বোঝানো হয়েছে?
+এটি মূলত একটি কোডিং অনুশীলন (Practice Task)। ফাংশনের ইনপুট নেওয়া, প্রসেস করা এবং return করার ধারণাটি হাতেনাতে ঝালাই করার জন্য ৫টি ছোট বাস্তবমুখী ফাংশন তৈরি করা।
+
+বাস্তব ই-কমার্স প্রজেক্টে কাজে লাগে এমন ৫টি Utility Function-এর উদাহরণ:
+__code__(01):
+{
+   # ১. ডিসকাউন্টের পর আসল দাম বের করার ইউটিলিটি ফাংশন
+   def calculate_discount(price: float, discount_percent: float) -> float:
+      discount_amount = (price * discount_percent) / 100
+      return price - discount_amount
+
+   # ২. বাংলাদেশের ফোন নম্বর ভ্যালিড কি না চেক করার ফাংশন
+   def is_valid_bd_phone(phone: str) -> bool:
+      return len(phone) == 11 and phone.startswith("01")
+
+   # ৩. প্রোডাক্টের নাম থেকে URL-friendly স্লাগ তৈরি (যেমন: "Home Jersey 2026" -> "home-jersey-2026")
+   def create_slug(title: str) -> str:
+      return title.strip().lower().replace(" ", "-")
+
+   # ৪. সংখ্যাকে বাংলাদেশি টাকার ফরম্যাটে দেখানো
+   def format_bdt(amount: int) -> str:
+      return f"৳ {amount:,}"
+
+   # ৫. শূন্য দিয়ে ভাগ করার এরর (ZeroDivisionError) থেকে বাঁচার নিরাপদ ফাংশন
+   def safe_divide(a: float, b: float) -> float:
+      if b == 0:
+         return 0.0
+      return a / b
+}

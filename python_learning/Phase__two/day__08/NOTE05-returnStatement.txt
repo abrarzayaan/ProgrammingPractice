@@ -159,3 +159,21 @@ __code__(05):
 বাস্তব উপমা:
 - return func() মানে হলো: দোকানদারকে বলেছো খাবার রান্না করে খাবারটা তোমার প্লেটে দিতে।
 - return func মানে হলো: দোকানদার রান্না করেনি, সে সরাসরি রান্নার রেসিপি বা বাবুর্চিকে তোমার হাতে তুলে দিয়েছে, যাতে তুমি পরে যেকোনো সময় রান্না করতে পারো।
+
+
+Practice Ecample:
+
+Question 1. নিচের function-এ parameter কয়টি?
+def calculate():
+    return 100
+   
+Question 2. এই code-এর output কী?
+def test():
+    print(50)
+
+result = test()
+print(result)
+
+Question 3. এখানে কী return হচ্ছে?
+def get_print():
+    return print
