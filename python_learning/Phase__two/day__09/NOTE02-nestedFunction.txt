@@ -1,0 +1,19 @@
+__code__(03): nested fuction in Python
+def outer_function():
+    outer_value = 10
+    print(f"this is an outer function with value is {outer_value}")
+
+    def inner_function():
+        inner_value = 20
+        print(f"this is an inner function with value is {inner_value}")
+    inner_function()
+
+outer_function()
+
+
+amra jokhon function er moddhe aro ekta function banabo setakei nested function bole.
+kichu jinis mathai rakhte hobe seta holo nested function function er moddhe jokhon aro ekta function banabo tkhn sei function ke
+oi function er moddhe call dite hobe naile nested fuction kaj korbe na.
+
+jemon ei code e er example ni. outer_function er modhe amra inner_function banaichi, tobe emong outer_function er moddhe call diyechi,jodi na ditam tahole inner_function
+kaj e korto na. inner_function ke bahire access kora jabe na. eta 

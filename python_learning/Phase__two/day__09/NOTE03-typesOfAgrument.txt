@@ -1,0 +1,42 @@
+Based on parameter we can pass value 4 different way by Argument.
+Means there are 4 type of Argument.
+ - Positional Argument
+ - Keyword Argument
+ - Default Argument
+ - Variable Length Argument
+
+1. Positional Argument:
+__code__(01):
+{
+    def display(name, city):
+    print(f"hello my name is {name} and im from {city}")
+
+    display("abrar", "bangladesh")
+}
+
+we have to must use right Position. to give value on argument, oterwise, vul jaigai vul value assign hoye jabe...
+
+2. Keyword Argument:
+__code__(02):
+{
+    def display(name, city):
+    print(f"hello my name is {name} and im from {city}")
+
+    display(city="bangladesh", name="abrar")
+}
+
+ekhne kichu na just key value diye mention kore dicchi ei ja.
+
+3. Default Argument:
+__code__(03):
+{
+    def display(name, city="Dhaka"):
+    print(f"hello my name is {name} and im from {city}")
+
+    display(name="abrar")
+    display("moordriyed", "USA")
+}
+
+parameter er moddhe just value assign kore dilei seta default disebe kaj korbe. jodi argument theke value na pai thkhn se parameter e thaka value use korbe.
+sob theke best hoi amra jhn parameter banabo tkhn none diye value set kore dawa. eta ekta approch.
+

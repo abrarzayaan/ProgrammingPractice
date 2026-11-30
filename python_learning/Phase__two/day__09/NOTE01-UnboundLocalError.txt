@@ -1,0 +1,11 @@
+__code__(04): UnboundLocalError: cannot access local variable 'num_variable' where it is not associated with a value
+{
+    num_variable: int = 10
+    def display():
+        #global num_variable # solution 
+        num_variable = num_variable + 5
+        print(f"inside display function the result of num_variable: {num_variable}")
+
+    display()
+}
+
