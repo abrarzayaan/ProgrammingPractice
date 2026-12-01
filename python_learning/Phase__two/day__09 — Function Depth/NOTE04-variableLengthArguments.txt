@@ -1,42 +1,226 @@
-Based on parameter we can pass value 4 different way by Argument.
-Means there are 4 type of Argument.
- - Positional Argument
- - Keyword Argument
- - Default Argument
- - Variable Length Argument
+প্রথমে আমাদের আগের একটা বিষয় পরিষ্কার করা দরকার।
+ধরো, আমাদের একটা function আছে:
 
-1. Positional Argument:
-__code__(01):
-{
-    def display(name, city):
-    print(f"hello my name is {name} and im from {city}")
+#__code__(){
+    def calculate(a, b):
+    return a + b
+}
+এখানে:
+- a, b হচ্ছে Parameters।
+- 10, 20 হচ্ছে Arguments।
+যখন আমরা function call করি: 
+result = calculate(10, 20)
+তখন Python internally arguments-গুলোকে parameters-এর সঙ্গে match করে।
 
-    display("abrar", "bangladesh")
+এখন প্রশ্ন:
+আমরা কি সবসময় জানি একটি function-এ কয়টি argument পাঠানো হবে? -- না!
+ধরো, তুমি একটা function তৈরি করেছ, যেটা অনেকগুলো সংখ্যার যোগফল বের করবে।
+এখন:
+add(10, 20) -- কাজ করবে।
+add(10, 20, 30, 40) -- কাজ করবে না।
+TypeError: add() takes 2 positional arguments but 4 were given...! কেন?
+
+কারণ function definition-এ মাত্র দুটি parameter declare করা হয়েছে।
+কিন্তু আমাদের requirement হচ্ছে, function যেন 2, 3, 10 কিংবা 100টি argument গ্রহণ করতে পারে।
+
+এই সমস্যার সমাধান হচ্ছে: Variable-Length Arguments
+
+i. Variable-Length Arguments কী?
+
+Variable মানে পরিবর্তনশীল।
+Length মানে দৈর্ঘ্য বা সংখ্যা।
+Arguments মানে function-এ পাঠানো value।
+
+অর্থাৎ:
+Variable-Length Arguments হচ্ছে এমন একটি mechanism, যার মাধ্যমে একটি function নির্দিষ্ট সংখ্যায় সীমাবদ্ধ না থেকে একাধিক বা পরিবর্তনশীল সংখ্যক arguments গ্রহণ করতে পারে।
+
+Python-এ প্রধানত দুটি mechanism রয়েছে:
+1. *args (Positional)
+একাধিক positional arguments গ্রহণ করে এবং সেগুলোকে একটি tuple-এ রাখে।
+
+2. **kwargs (Keyword)
+একাধিক keyword arguments গ্রহণ করে এবং সেগুলোকে একটি dictionary-তে রাখে।
+
+
+2.1 প্রথমে সাধারণ Positional Arguments বুঝি
+ধরো:
+#__code__(){
+    def introduce(name, age, city):
+        print(name)
+        print(age)
+        print(city)
+
+    #Function call:
+    introduce("Rahim", 25, "Dhaka")
+}
+এখানে Python position অনুযায়ী value assign করে।
+Position    Argument	Parameter
+1           "Rahim"     name
+2	        25          age
+3	        "Dhaka"	    city
+
+এখন ধরো, আমাদের জানা নেই কয়টি value আসবে।
+তাহলে কী করব?
+2.2 *args ব্যবহার
+
+#__code__(){
+    def calculate(*args):
+    print(args)
+
+    calculate(10, 20)                   #Output: (10, 20)
+    calculate(10, 20, 30)               #Output: (10, 20, 30)
+    calculate(10, 20, 30, 40, 50)       #Output: (10, 20, 30, 40, 50)
+}
+খেয়াল করো, প্রতিবারই output একটি tuple।
+এটাই *args-এর মূল কাজ।
+Function call-এর সময় যতগুলো অতিরিক্ত positional argument পাঠানো হয়, Python সেগুলোকে একটি tuple-এর মধ্যে pack করে দেয়।
+
+একটি গুরুত্বপূর্ণ বিষয়:
+args কোনো reserved keyword নয়।
+তুমি চাইলে লিখতে পারো:
+#__code__(){
+    def calculate(*values):
+    print(values)
 }
 
-we have to must use right Position. to give value on argument, oterwise, vul jaigai vul value assign hoye jabe...
+এটাও একইভাবে কাজ করবে।
+তবে Python convention অনুযায়ী আমরা সাধারণত args ব্যবহার করি।
 
-2. Keyword Argument:
-__code__(02):
-{
-    def display(name, city):
-    print(f"hello my name is {name} and im from {city}")
+2.3 Python Internally কী করছে?
+ধারণাগতভাবে Python function-এর ভিতরে এমন একটি tuple তৈরি করে
+এখন আমরা args নিয়ে সাধারণ tuple-এর মতো কাজ করতে পারি।
 
-    display(city="bangladesh", name="abrar")
+#__code__(){
+    def calculate(*args):
+
+        print(args)
+        print(type(args))
+        print(len(args))
+        print(sum(args))
+
+    calculate(10, 20, 30, 40)
+}
+Output{
+    (10, 20, 30, 40)
+    <class 'tuple'>
+    4
+    100
+}
+অর্থাৎ args কোনো বিশেষ data type নয়। এটি সাধারণ Python tuple।
+
+2.4 *args দিয়ে বাস্তব উদাহরণ
+ধরো, তুমি একটা application তৈরি করছ যেখানে user একাধিক product select করে তাদের মোট price বের করবে।
+
+#__code__(){
+
+    def calculate_total(*prices):
+        total = sum(prices)
+        return total
+
+    result = calculate_total(100, 250, 500, 150) # first call
+    #result = calculate_total(100, 250) # secound call
+    print(result)
+}
+Function পরিবর্তন করতে হলো না।
+এটাই variable-length arguments-এর সুবিধা।
+
+
+
+Class 03 — **kwargs (Keyword Variable-Length Arguments)
+এখানে প্রথমে একটা বিষয় বুঝতে হবে।
+3.1 Positional VS Keyword Arguments
+#__code__(){
+    def create_user(name, age):
+        print(name)
+        print(age)
+
+    create_user("Rahim", 25)                #Positional call:
+    create_user(name="Rahim", age=25)       #Keyword call:
 }
 
-ekhne kichu na just key value diye mention kore dicchi ei ja.
+দুটিই একই কাজ করছে।
+কিন্তু দ্বিতীয়টিতে আমরা parameter-এর নাম উল্লেখ করে value পাঠাচ্ছি।
+এখন ধরো, আমাদের function-এ কতগুলো named value আসবে সেটা আগে থেকে জানা নেই।
+যেমন:
 
-3. Default Argument:
-__code__(03):
-{
-    def display(name, city="Dhaka"):
-    print(f"hello my name is {name} and im from {city}")
-
-    display(name="abrar")
-    display("moordriyed", "USA")
+#__code__(){
+    create_user(
+        name="Rahim",
+        age=25,
+        city="Dhaka",
+        profession="Developer",
+        country="Bangladesh"
+    )
 }
+এগুলো সব keyword arguments।
+এগুলো গ্রহণ করার জন্য আমরা ব্যবহার করব: **kwargs
 
-parameter er moddhe just value assign kore dilei seta default disebe kaj korbe. jodi argument theke value na pai thkhn se parameter e thaka value use korbe.
-sob theke best hoi amra jhn parameter banabo tkhn none diye value set kore dawa. eta ekta approch.
+3.2 **kwargs ব্যবহার
+#__code__(){
+    def create_user(**kwargs):
+        print(kwargs)
 
+
+    create_user(
+        name="Rahim",
+        age=25,
+        city="Dhaka"
+    )
+}
+খেয়াল করো, এবার tuple নয়, dictionary তৈরি হয়েছে।
+**kwargs একাধিক keyword argument গ্রহণ করে একটি dictionary-তে pack করে।
+এখানেও kwargs reserved keyword নয়।
+
+তুমি লিখতে পারো: **data replace of **kwargs
+
+
+3.3 Dictionary হিসেবে kwargs ব্যবহার
+যেহেতু kwargs একটি dictionary, তাই আমরা dictionary-এর সব operations ব্যবহার করতে পারি।
+
+#__code__(){
+    def create_user(**kwargs):
+
+        name = kwargs.get("name")
+        age = kwargs.get("age")
+        city = kwargs.get("city")
+
+        print(name)
+        print(age)
+        print(city)
+
+
+    create_user(
+        name="Rahim",
+        age=25,
+        city="Dhaka"
+    )
+}
+এখানে .get() ব্যবহার করার কারণ কী?
+ধরো, কেউ city পাঠায়নি।
+
+create_user(
+    name="Rahim",
+    age=25
+)
+
+kwargs.get("city") None return করবে।
+
+প্যারামিটার অর্ডারিং রুল (খুবই গুরুত্বপূর্ণ)
+একই ফাংশনে সব ধরনের প্যারামিটার থাকলে পাইথন একটি স্ট্রিক্ট অর্ডার ফলো করে, নাহলে SyntaxError দেবে:def func(standard_args, *args, default_args=val, **kwargs):
+Example:
+#__code__(){
+    def create_user(user_id, *args, role="user", **kwargs):
+
+        print(user_id)
+        print(args)
+        print(role)
+        print(kwargs)
+    
+    create_user(
+        101, #user_id
+        10,
+        20,
+        role="admin",
+        name="Rahim"
+    )
+}
