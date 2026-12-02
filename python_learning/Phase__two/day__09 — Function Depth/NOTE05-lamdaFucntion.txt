@@ -1,0 +1,127 @@
+Python Functional Programming — Lambda Function (Deep Developer Guide)":
+
+প্রথমে একটা গুরুত্বপূর্ণ বিষয়:
+Lambda কোনো আলাদা programming language নয়, কোনো special execution engine-ও নয়। এটি Python-এর একটি expression যা একটি function object তৈরি করে।
+
+এটাই আমাদের পুরো আলোচনার ভিত্তি।
+1. Functional Programming বুঝে নিই
+Lambda বোঝার আগে Functional Programming (FP)-এর একটা ধারণা থাকা দরকার।
+
+Programming-এ আমরা সাধারণত কয়েকভাবে কাজ করতে পারি:
+- Procedural Programming — step by step instruction দিয়ে কাজ করা।
+- Object-Oriented Programming — object ও class-এর মাধ্যমে behavior এবং data organize করা।
+- Functional Programming — function-কে কেন্দ্র করে computation করা।
+Functional Programming-এর কিছু গুরুত্বপূর্ণ concept:
+1. First-class functions
+2. Higher-order functions
+3. Pure functions
+4. Immutability
+5. Function composition
+6. Declarative programming
+Python একটি multi-paradigm language। অর্থাৎ Python-এ আমরা OOP, procedural এবং functional—সব ধরনের programming style ব্যবহার করতে পারি।
+
+Lambda মূলত functional programming-এর একটি ছোট expression-based function তৈরির উপায়।
+একটা বিষয় মনে রাখবে: Lambda ব্যবহার করলেই কোনো code functional programming হয়ে যায় না।
+
+
+2. Normal Function vs Lambda Function
+প্রথমে একটা বাস্তব উদাহরণ দেখি।
+ধরো, আমাদের একটা function দরকার যেটা দুটি সংখ্যার যোগফল return করবে।
+
+Normal function:
+#__code__(){
+    def add(a, b):
+        return a + b
+
+    result = add(10, 20)            #__Output__ : 30
+    print(result)
+}
+
+এখন একই কাজ Lambda দিয়ে:
+#__code__(){
+    add = lambda a, b: a + b
+
+    result = add(10, 20)            #__Output__ : 30
+    print(result)
+}
+দুটোই একই কাজ করছে।
+
+কিন্তু syntax আলাদা।
+Lambda syntax breakdown: ```lambda parameters: expression``` Example: lambda a, b: a + b 
+--> a, b Parameters — function কী input নেবে
+--> :Parameters এবং expression আলাদা করে
+--> a + b Expression — যেটা evaluate হয়ে return হবে
+
+এখানে সবচেয়ে গুরুত্বপূর্ণ বিষয়:
+Lambda-তে return keyword লিখতে হয় না। Expression evaluate হওয়ার পর তার result automatically return হয়।
+
+
+3. Lambda কি সবসময় variable-এর মধ্যে রাখতে হয়?
+না! এটা খুব গুরুত্বপূর্ণ।
+
+আমরা আগের উদাহরণে লিখেছি: add = lambda a, b: a + b
+এখানে add হচ্ছে একটি variable, যার মধ্যে আমরা Lambda function object-টির reference রাখছি।
+কিন্তু Lambda-কে variable-এ assign করা বাধ্যতামূলক নয়।
+
+দেখো: We can alse write this: print((lambda a, b: a + b)(10, 20))
+এখানে কী ঘটেছে?
+1. Python Lambda expression evaluate করেছে।
+2. একটি function object তৈরি হয়েছে।
+3. সেটিকে সঙ্গে সঙ্গে (10, 20) arguments দিয়ে call করা হয়েছে।
+4. Function result return করেছে।
+5. Result print() করেছে।
+এটাকে বলা যায় Immediately invoked lambda expression।
+
+আরেকটি উদাহরণ:
+#__code__(){
+    result = (lambda x: x * x)(5)
+    print(result)                       #__Output__: 25
+}
+
+Developer rule: Lambda মূলত ছোট, temporary এবং inline behavior-এর জন্য। Reusable business logic-এর জন্য def ব্যবহার করাই ভালো।
+
+
+4.2 Comparison expressions
+#__code__(){
+    is_adult = lambda age: age >= 18
+
+    print(is_adult(20))                 #__Output__: True
+    print(is_adult(15))                 #__Output__: False
+}
+এখানে Lambda Boolean value return করছে।
+Backend validation বা filtering logic-এ এমন ছোট predicate function ব্যবহার হতে পারে।
+
+4.3 String operations
+#__code__(){
+    get_uppercase = lambda text: text.upper()
+
+    get_length = lambda text: len(text)
+
+    remove_spaces = lambda text: text.strip()
+
+    print(get_uppercase("python"))                          #__Output__: PYTHON
+    print(get_length("developer"))                          #__Output__: 9
+    print(remove_spaces("  hello  "))                       #__Output__: hello
+}
+
+4.4 Conditional expression (if-else): syntax ==> lambda parameter: value_if_true if condition else value_if_false
+Lambda-তে if-else ব্যবহার করা যায়, তবে expression হিসেবে।
+#__code__(){
+    check_age = lambda age: "Adult" if age >= 18 else "Minor"
+
+    print(check_age(25))                                    #__Output__: Adult
+    print(check_age(15))                                    #__Output__: Minor
+}
+এখানে structure: lambda parameter: value_if_true if condition else value_if_false
+
+আরেকটি real-world example:
+#__code__(){
+    get_discount = lambda amount: 20 if amount >= 5000 else 10 if amount >= 2000 else 0
+
+    print(get_discount(6000))
+    print(get_discount(3000))
+    print(get_discount(1000))
+}
+এটা technically valid। কিন্তু nested conditional বড় হয়ে গেলে readability নষ্ট হয়। Production business rules-এর জন্য normal function ব্যবহার করব।
+
+

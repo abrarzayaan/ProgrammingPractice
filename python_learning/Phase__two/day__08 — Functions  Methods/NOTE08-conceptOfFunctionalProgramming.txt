@@ -1,0 +1,14 @@
+Functional Programming:
+
+Programming-এ আমরা সাধারণত কয়েকভাবে কাজ করতে পারি:
+- Procedural Programming — step by step instruction দিয়ে কাজ করা।
+- Object-Oriented Programming — object ও class-এর মাধ্যমে behavior এবং data organize করা।
+- Functional Programming — function-কে কেন্দ্র করে computation করা।
+
+Functional Programming-এর কিছু গুরুত্বপূর্ণ concept:
+1. First-class functions
+2. Higher-order functions
+3. Pure functions
+4. Immutability
+5. Function composition
+6. Declarative programming
