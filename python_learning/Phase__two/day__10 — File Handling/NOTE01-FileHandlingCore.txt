@@ -1,0 +1,122 @@
+Module 1: File Handling Core:
+
+1.1 — Mental Model: File vs Database
+তুমি যদি ফাইল থেকে ডেটা পড়ে সেগুলোকে list, dict, set, এবং tuple-এ নিয়ে প্রসেস করতে পারো, এবং প্রসেস শেষে আবার সেফলি ফাইলে রাইট করতে পারো 
+— তাহলে তুমি মূলত একটি In-Memory Database Engine-এর মতো কাজ করছো। ভবিষ্যতে যখন PostgreSQL (SQLAlchemy/Django ORM) বা FastAPI দিয়ে REST API বানাবে, 
+তখন দেখবে এক্সাক্টলি এই একই প্যাটার্নে কাজ হচ্ছে।
+
+File Vs Databse: 
+File	                                                    Database
+ডেটা text/binary আকারে disk-এ থাকে                         Structured table-এ থাকে
+1000 লাইন পড়তে নিজে loop লিখতে হয়                          SQL query তে instantly পাওয়া যায়
+Small app, config, log, cache-এর জন্য                       Large, multi-user app-এর জন্য
+Example: settings.json, app.log	                            Example: user table, order table
+
+Production Rule: File-এ ডেটা সেভ করা আসলে "poor man's database"। একই logic — Create, Read, Update, Delete (CRUD)। 
+এই logic না বুঝে database-এ গেলেও কিছু হবে না। তাই আগে file দিয়ে CRUD শিখবো।
+
+
+1.2 — open() এর সবকিছু
+#__code___(){
+    # Basic syntax
+    file = open("data.txt", "r")   # r = read mode
+    content = file.read()
+    file.close()                    # ⚠️ ভুলে গেলে problem!
+}
+Production-এ close() ভুলে গেলে কী হয়: file lock থেকে যায়, অন্য program use করতে পারে না, memory leak হয়। তাই production-এ কোনো দিন এভাবে লিখবে না।
+
+Mode গুলো — এই table টা মুখস্থ করো:
+
+Mode    কী করে	                File না থাকলে	                                Existing data
+r	    Read only	            ❌ Error (FileNotFoundError)	                   Untouched
+w	    Write (overwrite)	    ✅ Create করে                                  ⚠️ পুরো মুছে যায়!
+a	    Append	                ✅ Create করে	                              এখনো থাকে, নতুন data পেছনে জমতে থাকে
+x	    Exclusive create	    ❌ Error (already থাকলে)	                      Untouched
+r+	    Read + write	        ❌ Error	                                       Untouched, pointer শুরুতে
+w+	    Read + write	        ✅ Create	                                   ⚠️ মুছে যায়
+a+	    Read + append	        ✅ Create	                                   Untouched, pointer শেষে
+rb, wb, ab	Binary version (image, pdf-এর জন্য)	—	—
+
+
+1.3 — Context Manager: Production Standard ⭐
+#__code___(){
+    # ✅ Production standard — always use "with"
+    with open("data.txt", "r", encoding="utf-8") as f:
+        content = f.read()
+
+    # block শেষ হলে automatically close হবে, error হলেও!
+}
+
+কেন production-এ এইটা:
+1. Auto-close guarantee (error হলেও)
+2. Code clean, readable
+3. encoding="utf-8" দিলে বাংলা/special character ঠিক থাকে — না দিলে Windows-এ UnicodeDecodeError দেবে
+
+1.4 — Read করার ৪ টা Way
+#__code___(){
+
+    # Way 1: পুরো file একসাথে (ছোট file-এর জন্য)
+    with open("data.txt", "r", encoding="utf-8") as f:
+        content = f.read()
+
+    # Way 2: Line by line (বড় file-এর জন্য best — memory-এ পুরো file না)
+    with open("data.txt", "r", encoding="utf-8") as f:
+        for line in f:
+            print(line.strip())   # strip() newline char remove করে
+
+    # Way 3: readlines() — প্রতিটা line list-এ (caution: বড় file-এ danger)
+    with open("data.txt", "r", encoding="utf-8") as f:
+        lines = f.readlines()
+
+    # Way 4: এক line (interactive program-এর জন্য)
+    with open("data.txt", "r", encoding="utf-8") as f:
+        first_line = f.readline()
+}
+
+1.5 — Write করার Way
+#__code___(){
+    # Way 1: Single string
+    with open("output.txt", "w", encoding="utf-8") as f:
+        f.write("Hello World\n")
+
+    # Way 2: Multiple lines
+    lines = ["Line 1\n", "Line 2\n", "Line 3\n"]
+    with open("output.txt", "w", encoding="utf-8") as f:
+        f.writelines(lines)
+
+    # Way 3: Append mode — existing data রাখবো
+    with open("output.txt", "a", encoding="utf-8") as f:
+        f.write("New line added\n")
+}
+
+1.6 — First Practical: File Copy (Production-এর simplest task)
+
+#__code___(){
+    def copy_file(source, destination):
+    """একটা file-এর content অন্য file-এ copy করে।"""
+        try:
+            with open(source, "r", encoding="utf-8") as src:
+                content = src.read()
+            
+            with open(destination, "w", encoding="utf-8") as dst:
+                dst.write(content)
+            
+            print(f"✅ Copy done: {source} → {destination}")
+        
+        except FileNotFoundError:
+            print(f"❌ Error: '{source}' file টা পাওয়া যায় নাই।")
+        except PermissionError:
+            print(f"❌ Error: permission নাই।")
+        except Exception as e:
+            print(f"❌ Unknown error: {e}")
+
+    copy_file("data.txt", "backup.txt")
+}
+
+এখানে কী কী production practice দেখা গেলো:
+ - Function-এ wrap করা (reusable)
+ - try/except দিয়ে specific error handle করা
+ - User-কে meaningful error message দেওয়া
+ - Docstring
+
+
